@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: creepygames
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [games.example.org]
+      secretName: creepygames-tls
+  rules:
+    - host: games.example.org
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: creepygames
+                port:
+                  name: http

@@ -1,0 +1,80 @@
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14121e"><title>Pondělí má zuby</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100e1b;color:#faf4ea;font:16px Arial,sans-serif;user-select:none}main{width:min(920px,100%,125vh);margin:auto;padding:14px}header,footer,#hud{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{padding:10px 0 16px}small,#news{color:#aba0c4;font:bold 11px monospace;letter-spacing:1px}h1{font:italic 1000 clamp(23px,5vw,47px)/1 Arial;letter-spacing:-2px;margin:0;transform:rotate(-2deg)}em,strong,#count{color:#d1ff38}button{background:#302744;border:1px solid #534666;border-radius:12px;padding:12px 16px;color:white;font:bold 14px Arial;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.15)}button:active{transform:scale(.96)}#hud{background:#241e37;padding:12px 16px;border-radius:16px 16px 0 0}#hud b{display:block;font:bold clamp(17px,3vw,24px) monospace}#time,#news b{color:#ff81b6}section{position:relative;overflow:hidden;border:2px solid #37304b;border-radius:0 0 17px 17px}canvas{width:100%;display:block;touch-action:none;cursor:crosshair}#cover{position:absolute;inset:0;background:#100c207d;display:grid;place-items:center;backdrop-filter:blur(2px)}article{text-align:center;background:#201a33;border:2px solid #6c5a91;border-radius:20px;box-shadow:7px 7px #090711;padding:clamp(12px,3vw,27px);width:min(94%,460px);transform:rotate(-1deg)}#tag{display:inline-block;background:#ff639e;color:#1c1027;padding:5px 10px;transform:rotate(-3deg);font:bold 12px monospace}h2{font:1000 clamp(24px,4vw,43px)/.98 Arial;letter-spacing:-1.6px;margin:16px 0 10px}p{line-height:1.4;color:#dad2ee;margin:12px 0}#go{background:#d1ff38;color:#171123;box-shadow:0 5px #739400;font-size:clamp(16px,2.4vw,21px);margin:7px 0;padding:14px 22px}footer{color:#c3b9d8;font-size:13px;line-height:1.5}#phase{background:#65e8ff;color:#142235;min-width:132px}#phase:disabled{background:#342e48;color:#aca2be}#news{border-top:1px dashed #483f60;padding:12px 0;line-height:1.5} @media(max-width:600px){main{padding:7px}small{font-size:9px;letter-spacing:0}footer{font-size:11px}p{font-size:14px}#hud{padding:9px}}@media(max-height:600px) and (min-width:601px){article{padding:10px}h2{font-size:24px}p{font-size:13px;margin:6px}#go{padding:9px}}
+@media(max-width:600px){header button{padding:10px 8px}h1{font-size:20px}main{padding-top:0}header{padding:0 0 8px}footer{padding-top:5px}canvas{max-height:calc(100dvh - 196px);min-height:345px}article{padding:10px}p{margin:8px 0}}@media(orientation:landscape) and (max-height:540px){main{width:100%;display:grid;grid-template-columns:1fr 60%;column-gap:8px}section{grid-column:2;grid-row:1/5;align-self:center}canvas{max-height:94dvh}header,footer,#hud{flex-wrap:wrap}#news{display:none}article{font-size:12px;padding:5px}h2{margin:6px 0}}</style>
+<main><header><div><a href="index.html" style="color:#d1ff38;font:bold 14px monospace;display:inline-block;padding:8px 0">← Herna</a><h1>PONDĚLÍ <em>MÁ ZUBY.</em></h1></div><button onclick="pause()" aria-label="Pauza">Ⅱ</button><button id="sound">♫ ZVUK</button></header>
+<div id="hud"><div><small>PŘESTÁVKA</small><b id="level"></b></div><div><small>MOZKY</small><b id="count"></b></div><div><small>DO ZVONĚNÍ</small><b id="time"></b></div><div><small>SKÓRE</small><b id="score"></b></div></div>
+<section><canvas id="game"></canvas><div id="cover"><article><div id="tag"></div><h2 id="title"></h2><p id="desc"></p><button id="go"></button></article></div></section>
+<footer><div>Táhni prstem nebo pohybuj myší. Fungují i šipky a WASD.<br><strong>Mezerník</strong> tě na chvíli promění v ducha. P = pauza.</div><button id="phase"></button></footer>
+<div id="news"><b>ŠKOLNÍ ROZHLAS / </b><span id="broadcast"></span></div></main>
+<script>
+const $=s=>document.getElementById(s),cv=$('game'),c=cv.getContext('2d'),mobile=innerWidth<600,W=mobile?500:850,H=mobile?620:548,L='#d1ff38',P='#ff6ca8',B='#60e5ff',D='#171026',colors=['#ff527d','#b88aff','#ff9758','#54d9ff','#f4e371','#fb73ef','#77f5c0','#f97457'];
+cv.width=W*2;cv.height=H*2;c.scale(2,2);
+let state='menu',r=1,score=0,t=0,limit=12,need=3,n=0,p={x:W/2,y:H/2},past=[],path=[],food=[],fx=[],keys={},target,phase=0,charges=1,clock=0,last=0,best=0,audio,sound=true;
+try{best=+localStorage.pondeliBest||0}catch{}
+const news=['Prosíme žáky, aby přestali olizovat časoprostor.','Tvoje včerejší já se přihlásilo na oběd. Ty jsi oběd.','Ředitelna popírá existenci druhé ředitelny.','V kabinetu fyziky došla gravitace.','Jídelna dnes vydává čtvrtek s omáčkou.','Devátá B byla omylem zapsána do roku 3041.','Ztráty a nálezy evidují sedm tvých identit.','Školník našel pod schody konec vesmíru.','Poslední zvonění. Tentokrát doslova.'];
+const tips=['Seber tři mozky za 12 sekund.','První kopie je tady. Prvních 1,6 sekundy ti neublíží.','Dvě minulá já. Jeden současný problém. Seber 4 mozky.','Mozky dostaly nohy. Začínají utíkat.','Odteď ti každý druhý mozek dobije ducha.','Kopie přehrávají tvoje pohyby pozpátku.','Mozky pulzují a pohybují se. Potřebuješ jich pět.','Kopie zrychlily. Máš dva průchody do jiné dimenze.','Osm verzí tebe běží pozpátku. Sněz šest mozků za 16 sekund.'];
+const rand=(a,b)=>a+Math.random()*(b-a),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clip=(x,a,b)=>Math.max(a,Math.min(x,b));
+function tone(f,end,d=.16){if(!sound)return;try{audio??=new AudioContext();audio.resume();let o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime;o.type='triangle';o.frequency.value=f;o.frequency.exponentialRampToValueAtTime(end,a+d);g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.0001,a+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(a+d)}catch{}}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ ZVUK':'♪ TICHO';tone(440,660)};
+function hud(){
+$('level').textContent='0'+r+' / 09';$('count').textContent=n+' / '+need;$('time').textContent=Math.max(0,limit-t).toFixed(1);$('score').textContent=String(score).padStart(4,'0');$('phase').disabled=state!=='play'||!charges||phase>0;$('phase').textContent=phase>0?'👻 '+phase.toFixed(1)+' s':'👻 DUCH × '+charges;$('broadcast').textContent=news[r-1]}
+function modal(s,tag,title,desc,btn,fn){state=s;$('cover').style.display='grid';$('tag').textContent=tag;$('title').innerHTML=title;$('desc').innerHTML=desc;$('go').textContent=btn;$('go').onclick=fn;hud()}
+function play(){state='play';$('cover').style.display='none';target=null;keys={};last=performance.now();hud()}
+function start(){
+t=n=phase=0;limit=r===9?16:12;need=[3,3,4,4,4,4,5,5,6][r-1];charges=r>=8?2:1;p={x:W/2,y:H/2,dx:1,dy:0};path=[{...p,t}];food=[];fx=[];
+for(let i=0;i<need;i++){let f;for(let j=0;j<100;j++){f={x:rand(35,W-35),y:rand(38,H-38),a:rand(0,7)};if(dist(f,p)>105&&food.every(q=>dist(q,f)>85))break}food.push(f)}
+play();tone(220,880)}
+function reset(){r=1;score=0;past=[];start()}
+function pause(){if(state==='pause')play();else if(state==='play')modal('pause','ČAS STOJÍ','PAUZA','Minulost počká.<br><strong>'+tips[r-1]+'</strong>','POKRAČOVAT',play)}
+function end(reason){
+if(!reason)score+=Math.ceil((limit-t)*20)+charges*50;
+best=Math.max(score,best);try{localStorage.pondeliBest=best;if(!reason&&r===9)localStorage.win0=1}catch{}
+let stats='<br><br><strong>'+score+' bodů</strong> · Rekord '+best;
+if(reason){tone(270,45,.5);modal('lost','ČASOVÁ NEHODA #'+r,reason,'Přežil jsi '+(r-1)+' z 9 přestávek.'+stats+'<br><br>Tip: Nech si uprostřed volno. Tvoje kopie si pamatují i špatné nápady.','JEŠTĚ JEDNOU ↻',reset);return}
+tone(490,980,.3);
+if(r===9){modal('win','PÁTEK • 13:37','PŘEŽIL JSI<br>PONDĚLÍ.','Časoprostor se omluvil. Ředitel ti udělil dvojku z existence.'+stats,'ZNOVU ROZBÍT ČAS',reset);return}
+past.push(path);r++;modal('between','PŘESTÁVKA '+r+' / 9','MÁŠ NOVÉHO<br>NEPŘÍTELE.','Je to <strong>ty.</strong><br>'+tips[r-1]+stats,'PUSTIT MINULOST →',start)}
+function burst(q,col){for(let i=0;i<22;i++)fx.push({x:q.x,y:q.y,vx:rand(-190,190),vy:rand(-190,190),life:rand(.2,.6),col})}
+function ghost(){if(state==='play'&&charges&&phase<=0){charges--;phase=1.65;burst(p,B);tone(180,1300,.4)}}
+$('phase').onclick=ghost;
+onkeydown=e=>{let k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(e.repeat)return;if(k==='p'||k==='escape')pause();else if(k===' ')ghost();else if(k==='enter'&&state!=='play'){e.preventDefault();$('go').click()}else{keys[k]=true;target=null}};
+onkeyup=e=>keys[e.key.toLowerCase()]=false;
+document.onvisibilitychange=()=>{if(document.hidden&&state==='play')pause()};
+function aim(e){if(state!=='play')return;let b=cv.getBoundingClientRect();target={x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);aim(e)};cv.onpointermove=aim;
+function echo(a,time){let l=a[a.length-1].t,z=Math.max(0,time)*(r>=8?1.18:1)%(2*l);if(z>l)z=2*l-z;if(r===6||r===9)z=l-z;let i=0,j=a.length-1;while(j-i>1){let m=(i+j)>>1;if(a[m].t<z)i=m;else j=m}let u=a[i],v=a[j],k=(z-u.t)/(v.t-u.t||1);return{x:u.x+k*(v.x-u.x),y:u.y+k*(v.y-u.y)}}
+function update(dt){
+t+=dt;phase=Math.max(0,phase-dt);
+let dx=+(!!(keys.d||keys.arrowright))-(!!(keys.a||keys.arrowleft)),dy=+(!!(keys.s||keys.arrowdown))-(!!(keys.w||keys.arrowup)),step=(340+(r-1)*9)*dt;
+if(target&&!dx&&!dy){dx=target.x-p.x;dy=target.y-p.y;step=Math.min(step,Math.hypot(dx,dy))}
+let m=Math.hypot(dx,dy);if(m>.01){p.dx=dx/m;p.dy=dy/m;p.x=clip(p.x+p.dx*step,20,W-20);p.y=clip(p.y+p.dy*step,20,H-20)}
+path.push({x:p.x,y:p.y,t});
+if(t>1.6&&!phase&&past.some(a=>dist(echo(a,t),p)<33))return end('SEŽRAL SES.');
+for(let i=food.length-1;i>=0;i--){
+let f=food[i],d=dist(f,p);if(r>=4){let v=d<120?68/(d||1):0;f.x=clip(f.x+dt*(37*Math.cos(f.a+2*t)+(f.x-p.x)*v),28,W-28);f.y=clip(f.y+dt*(37*Math.sin(f.a+1.6*t)+(f.y-p.y)*v),30,H-30)}
+if(dist(f,p)<35){food.splice(i,1);n++;score+=100+10*r;burst(f,P);tone(310+n*85,850+n*110);if(r>=5&&n%2===0&&n<need)charges++;if(n===need)return end()}}
+if(t>=limit)return end('ZAZVONILO.');if(limit-t<4&&Math.floor(limit-t)!==Math.floor(limit-t+dt))tone(190,150,.09);hud()}
+function dot(x,y,r,col){c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=col;c.fill()}
+function stroke(a,col,w,alpha=1){if(!a.length)return;c.save();c.globalAlpha=alpha;c.beginPath();for(let q of a)c.lineTo(q.x,q.y);c.strokeStyle=col;c.lineWidth=w;c.lineJoin=c.lineCap='round';c.stroke();c.restore()}
+function line(x,y,X,Y,col,w=1){stroke([{x,y},{x:X,y:Y}],col,w)}
+function label(s,x,y,size,col){c.fillStyle=col;c.font='900 '+size+'px monospace';c.textAlign='center';c.textBaseline='middle';c.fillText(s,x,y)}
+function brain(f){c.save();c.translate(f.x,f.y+3*Math.sin(clock*4+f.a));let z=r>=7?1+.13*Math.sin(clock*6+f.a):1;c.scale(z,z);c.rotate(.16*Math.sin(clock*3+f.a));c.shadowColor=P;c.shadowBlur=22;dot(0,0,15,'#af2863');c.shadowBlur=0;for(let [x,y] of [[-11,1],[-8,-7],[0,-10],[9,-6],[12,3],[5,7],[-5,7]])dot(x,y,8,P);line(-1,-14,0,12,'#b53269',2);for(let s of [-1,1]){line(s*12,-4,s*7,0,'#c73d77',2);dot(s*6,2,4,'white');dot(s*6+1,3,2,D);if(r>=4)line(s*6,14,s*(10+5*Math.sin(clock*14)),20,P,3)}line(-3,9,3,9,D,2);c.restore()}
+function monster(q,col,bad,alpha=1,z=1){c.save();c.translate(q.x,q.y);c.scale(z,z);c.globalAlpha=alpha;c.rotate(.12*Math.sin(clock*5+q.x*.03));c.beginPath();for(let i=0;i<=52;i++){let a=i/52*Math.PI*2,b=20+2*Math.sin(a*5+clock*5)+1.8*Math.cos(a*3+clock*4);c.lineTo(Math.cos(a)*b,Math.sin(a)*b)}c.closePath();c.fillStyle=col;c.shadowColor=col;c.shadowBlur=26;c.fill();c.shadowBlur=0;c.strokeStyle=D;c.lineWidth=2;c.stroke();
+for(let s of [-1,1]){if(bad){c.fillStyle=col;c.beginPath();c.moveTo(s*15,-11);c.lineTo(s*20,-27);c.lineTo(s*5,-17);c.fill()}dot(s*8,-5,7.3,'#fffbe9');dot(s*8+(bad?Math.sign(p.x-q.x):q.dx)*2.7,-5+(bad?Math.sign(p.y-q.y):q.dy)*2.7,3.8,D);if(bad)line(s*3,-9,s*15,-15,D,3)}
+c.fillStyle=D;c.beginPath();c.ellipse(0,8,12,bad?8:5+2*Math.sin(clock*12),0,0,7);c.fill();for(let x of [-6,0,6]){c.beginPath();c.moveTo(x-3,3);c.lineTo(x+3,3);c.lineTo(x,bad?10:7);c.fillStyle='white';c.fill()}c.restore()}
+function draw(dt){
+c.fillStyle='#18142a';c.fillRect(0,0,W,H);for(let x=0;x<W;x+=35)line(x,0,x,H,'#28213c');for(let y=0;y<H;y+=35)line(0,y,W,y,'#28213c');c.save();c.translate(W/2,H/2);c.rotate(-.16);label('9.B',0,-15,130,'#241d39');label('ČASOVÁ KARANTÉNA',0,65,17,'#372a50');c.restore();
+if(state==='menu'){for(let i=0;i<10;i++){let a=i*.628+clock*.18,q={x:W/2+Math.cos(a)*W*.41,y:H/2+Math.sin(a)*H*.41,a};if(i%2)brain(q);else monster(q,colors[i%8],true,.95,1.42)}return}
+past.forEach((a,i)=>stroke(a,colors[i],2,.16));stroke(path,L,4,.18);food.forEach(brain);
+if(target&&dist(target,p)>24){line(target.x-5,target.y,target.x+5,target.y,L);line(target.x,target.y-5,target.x,target.y+5,L)}
+past.forEach((a,i)=>{let q=echo(a,t);stroke(Array.from({length:12},(_,j)=>echo(a,t-j*.024)),colors[i],12,.36);monster(q,colors[i],true,t<1.6?.35:1);label('TY −'+(r-i-1),q.x,Math.max(13,q.y-33),10,colors[i])});
+let col=phase?B:L;if(phase||t<1.6&&r>1){c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash([5,6]);c.beginPath();c.arc(p.x,p.y,31+3*Math.sin(clock*9),0,7);c.stroke();c.restore()}
+stroke(path.slice(-12),col,13,.5);monster(p,col,false,phase?.75:1,1.08);label(phase?'DUCH':t<1.6&&r>1?'IMUNITA':'TY',p.x,Math.max(12,p.y-34),12,col);
+for(let f of fx){f.x+=f.vx*dt;f.y+=f.vy*dt;f.life-=dt;if(f.life>0)dot(f.x,f.y,8*f.life,f.col)}fx=fx.filter(f=>f.life>0);
+if(limit-t<3){c.strokeStyle='#ff527d88';c.lineWidth=12;c.strokeRect(0,0,W,H)}}
+function loop(now){let dt=clip((now-last)/1000,0,.04);last=now;if(state==='pause')dt=0;clock+=dt;if(state==='play')update(dt);draw(dt);requestAnimationFrame(loop)}
+modal('menu','PONDĚLÍ • 7:59','SEŽER SI<br>VLASTNÍ BUDOUCNOST.','Proměnil ses v <strong>radioaktivní žvýkačku</strong>. Posbírej růžové mozky, než zazvoní.<br><br>Každé další kolo tě bude lovit tvoje vlastní minulost. <strong>Přesně zopakuje každý tvůj pohyb.</strong>','ROZKOUSAT ROZVRH →',reset);
+requestAnimationFrame(loop)
+if(location.protocol!=='file:'&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script></html>

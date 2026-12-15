@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="cs">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14121e">
+<title>Creepy Games · Noční škola</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<main id="lobby">
+  <header><b><i></i> NOČNÍ ŠKOLA</b><span id="offline" role="status">HERNA 09.B</span></header>
+  <h1>CREEPY <em>GAMES</em></h1>
+  <p class="lead">Po zvonění se škola zamyká zevnitř. Vyber si, kde přespíš.</p>
+  <div id="cards"></div>
+  <footer>Rekordy zůstávají na tomhle zařízení. <span id="wins"></span></footer>
+</main>
+<main id="room" hidden>
+  <header><a href="#" id="back">← Herna</a><button id="sound">♫ Zvuk</button><button id="pause">Ⅱ Pauza</button></header>
+  <h2 id="name"></h2>
+  <div class="bar"><span id="round"></span><b id="info"></b><span id="time"></span></div>
+  <section>
+    <canvas id="board" width="840" height="940"></canvas>
+    <div id="dialog"><article><small id="tag"></small><h2 id="heading"></h2><p id="description"></p><button id="ok"></button></article></div>
+  </section>
+  <p id="hint"></p>
+</main>
+<script src="games.js"></script>
+</html>
