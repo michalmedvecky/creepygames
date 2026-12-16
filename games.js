@@ -74,32 +74,53 @@ function poster(el,i,color){
   if(i===3){box(-113,-53,226,116,14,ink);box(-101,-42,202,66,8,'#393044');wave(-93,-10,186,3,24,color);for(let j=0;j<8;j++)box(-94+j*12,33,6,18,3,paper);dot(75,44,14,color);eye(35,44,12)}
   if(i===4){box(-103,-60,206,132,9,ink);box(-95,-52,190,115,7,paper);face(-37,7,92,color,3,4,2);for(let j=0;j<4;j++)box(20,-30+j*16,60-j*7,6,2,ink);at(54,34,1,-.3,()=>{box(-43,-14,86,28,2,red);txt('FAKE',0,1,21,ink)})}
   if(i===5){c.beginPath();c.ellipse(0,0,89,61,.2,0,tau);c.lineWidth=7;c.strokeStyle=ink;c.stroke();soul(-29,-8,31);soul(34,12,24);face(105,-42,56,red,1,3)}
+  if(i>=6)night.poster(i,color)
  });
- txt('0'+(i+1),26,23,17,ink);c=ctx
+ txt(String(i+1).padStart(2,'0'),26,23,17,ink);c=ctx
 }
 const key=i=>i?'best'+i:'pondeliBest';
+let filter=0,returnY=0;
+const filters=[
+ ['Všechny',()=>true],
+ ['Jako Pondělí',i=>i===0||i>=6&&i<=13||i===25],
+ ['Na postřeh',i=>[1,3,4,14,15,16,17,18,19,20,21,23].includes(i)],
+ ['Na přemýšlení',i=>[2,5,22,24].includes(i)],
+ ['Nové',i=>i>=6]
+];
 function lobby(){
  mode='menu';$('room').hidden=true;$('lobby').hidden=false;$('cards').replaceChildren();
- catalog.forEach(([name,color,copy,slug],i)=>{
+ $('filters').replaceChildren();
+ filters.forEach(([label,keep],j)=>{
+  const button=document.createElement('button');button.textContent=label+' · '+catalog.filter((_,k)=>keep(k)).length;
+  button.setAttribute('aria-pressed',String(filter===j));
+  button.onclick=()=>{filter=j;returnY=0;lobby()};
+  $('filters').append(button)
+ });
+ const order=[0,...catalog.map((_,i)=>i).slice(6),1,2,3,4,5];
+ order.filter(filters[filter][1]).forEach(i=>{
+  const [name,color,copy,slug]=catalog[i];
   let card=document.createElement('a');card.href=i?'#'+slug:'pondeli.html';card.className='card';card.style.setProperty('--a',color);
   card.innerHTML='<canvas width="720" height="340"></canvas><div class="copy"><h3>'+name+'</h3><p>'+copy+'</p><div class="row"><span>'+(read('win'+i)?'★ ':'')+'REKORD '+read(key(i))+'</span><b>HRÁT →</b></div></div>';
+  card.onclick=()=>{returnY=scrollY};
   $('cards').append(card);poster(card.firstChild,i,color)
  });
- $('wins').textContent='Dohráno '+catalog.filter((_,i)=>read('win'+i)).length+' / 6'
+ $('wins').textContent='Dohráno '+catalog.filter((_,i)=>read('win'+i)).length+' / '+catalog.length
+ if(returnY)scrollTo(0,returnY)
 }
 function dialog(type,title,copy,button,action){
  mode=type;held=null;$('dialog').hidden=false;$('heading').textContent=title;$('description').textContent=copy;
- $('tag').textContent=type==='intro'?'NOČNÍ SMĚNA 0'+id:'KOLO '+stage+' / 6   •   '+score+' B.';
+ $('tag').textContent=type==='intro'?'NOČNÍ SMĚNA '+String(id+1).padStart(2,'0'):'KOLO '+stage+' / 6   •   '+score+' B.';
  $('ok').textContent=button;$('ok').onclick=action;$('pause').disabled=!['play','pause'].includes(type)
 }
 function route(){
+ held=null;night.reset();
  id=catalog.findIndex(a=>a[3]===location.hash.slice(1));if(id<1)return lobby();
  $('lobby').hidden=true;$('room').hidden=false;scrollTo(0,0);
  const [name,color,,slug,title,copy]=catalog[id];accent=color;$('room').style.setProperty('--accent',color);
  $('name').textContent=name;$('hint').textContent=copy;stage=1;score=0;game=factories[id]();time=0;duration=game.limit;draw();
  dialog('intro',title,copy,'Začít →',start)
 }
-function start(){game=factories[id]();time=0;duration=game.limit;tone(250,.16,650);resume()}
+function start(){night.reset();time=0;game=factories[id]();duration=game.limit;tone(250,.16,650);resume();draw()}
 function resume(){mode='play';last=performance.now();$('dialog').hidden=true;$('pause').disabled=false}
 function pause(){
  if(mode==='play'){game.cancel?.();dialog('pause','Čas stojí',game.hint(),'Pokračovat',resume)}
@@ -110,6 +131,7 @@ function finish(ok,reason){
  if(ok)score+=100*stage+Math.ceil((duration?Math.max(0,duration-time):game.left)*10);
  save(key(id),Math.max(score,read(key(id))));tone(ok?390:220,.32,ok?1040:49);
  if(ok&&stage<6)return dialog('next',reason,'Další kolo bude o něco divnější.','Kolo '+(stage+1)+' →',()=>{stage++;start()});
+ if(!ok&&id>=6)return dialog('end',reason,game.hint(),'Opakovat kolo '+stage,start);
  if(ok)save('win'+id,1);
  dialog('end',ok?'Směna skončila!':reason,(ok?catalog[id][6]:'Škola tě zapisuje mezi inventář.')+' Rekord '+read(key(id))+ ' b.','Hrát znovu',()=>{score=0;stage=1;start()})
 }
@@ -284,17 +306,18 @@ function souls(){
  }
 }
 const factories=[null,photo,lockers,radio,gate,souls];
+const night=addNightGames();
 function draw(){
  box(0,0,420,470,0,'#241f35');
  for(let y=10;y<470;y+=20)for(let x=10;x<420;x+=20)dot(x,y,1,'#43395b');
- game.paint();$('round').textContent='KOLO '+stage+'/6';$('info').textContent=game.info();
+ game.paint();if(id>=6)night.effects();$('round').textContent='KOLO '+stage+'/6';$('info').textContent=game.info();
  $('time').textContent=duration?Math.max(0,duration-time).toFixed(1)+' s':score+' b.';
- $('hint').textContent=game.hint()
+ const hint=game.hint();if($('hint').textContent!==hint)$('hint').textContent=hint
 }
 function frame(ms){
  const dt=clamp((ms-last)/1000,0,.06);last=ms;now+=dt;
  if(mode==='play'){
-  time+=dt;game.tick?.(dt);
+  if(!game.waiting?.()){time+=dt;game.tick?.(dt)}
   if(duration&&time>=duration)finish(false,'Zazvonilo!');
   if(mode==='play')draw()
  }
@@ -305,7 +328,11 @@ cv.onpointerdown=e=>{
  if(mode!=='play'||held!==null)return;
  held=e.pointerId;cv.setPointerCapture(held);game.down(...point(e))
 };
-cv.onpointermove=e=>{if(held===e.pointerId)game.move?.(...point(e))};
+cv.onpointermove=e=>{
+ if(mode!=='play')return;
+ if(held===e.pointerId)game.move?.(...point(e));
+ else if(held===null&&e.pointerType==='mouse')game.hover?.(...point(e))
+};
 cv.onpointerup=e=>{if(held===e.pointerId){held=null;game.up?.(...point(e))}};
 cv.onlostpointercapture=cv.onpointercancel=e=>{if(held===e.pointerId){held=null;game.cancel?.()}};
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ Zvuk':'♪ Ticho';tone(440)};

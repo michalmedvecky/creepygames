@@ -1,7 +1,7 @@
 // Change the release id whenever a cached file changes.
 const prefix='creepygames:'+self.registration.scope+':';
-const release=prefix+'1.0.0';
-const assets=['index.html','pondeli.html','games.js','style.css','app.webmanifest','icon-192.png','icon-512.png'];
+const release=prefix+'2.0.0';
+const assets=['index.html','pondeli.html','games.js','noc.js','style.css','app.webmanifest','icon-192.png','icon-512.png'];
 const urls=assets.map(file=>new URL(file,self.registration.scope).href);
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(release).then(cache=>
