@@ -8,6 +8,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fullscreen.css">
+<script defer src="fullscreen.js"></script>
 <main id="lobby">
   <header><b><i></i> NOČNÍ ŠKOLA</b><span id="offline" role="status">HERNA 09.B</span></header>
   <h1>CREEPY <em>GAMES</em></h1>
@@ -17,13 +19,13 @@
   <footer>Rekordy zůstávají na tomhle zařízení. <span id="wins"></span></footer>
 </main>
 <main id="room" hidden>
-  <header><a href="#" id="back">← Herna</a><button id="sound">♫ Zvuk</button><button id="pause">Ⅱ Pauza</button></header>
+  <header><a href="#" id="back">← Herna</a><button id="sound">♫ Zvuk</button><button id="pause">Ⅱ Pauza</button><button type="button" id="fullscreen" aria-pressed="false" aria-label="Celá obrazovka" title="Celá obrazovka"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/><path class="shrink" d="M9 3V9H3 M15 3V9H21 M21 15H15V21 M3 15H9V21"/></svg><span class="expand">Celá obrazovka</span><span class="shrink">Zmenšit</span></button></header>
   <h2 id="name"></h2>
   <div class="bar"><span id="round"></span><b id="info"></b><span id="time"></span></div>
-  <section>
+  <div class="playfield"><section>
     <canvas id="board" width="840" height="940"></canvas>
     <div id="dialog"><article><small id="tag"></small><h2 id="heading"></h2><p id="description"></p><button id="ok"></button></article></div>
-  </section>
+  </section></div>
   <p id="hint"></p>
 </main>
 <script src="noc.js"></script>

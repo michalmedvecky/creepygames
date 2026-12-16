@@ -40,6 +40,12 @@
 | Přesaď si kostru | Posouváním řad a sloupců slož zasedací pořádek. |
 | Poslední žvýkačka | Nafoukni bublinu kolem duchů a pusť ji dřív, než se dotkne zubů. |
 
+## Celá obrazovka
+
+Ve všech 26 hrách klepni vpravo nahoře na ikonu čtyř rohů. Stejným tlačítkem nebo klávesou Escape se vrátíš zpět. Na šířku se ovládání přesune vedle hry. Při otočení zařízení v tomto režimu se rozehrané kolo pozastaví. V Pondělí se s herní plochou otočí i trasy kopií.
+
+Pokud prohlížeč nepovolí skrýt lišty, hra vyplní dostupnou část okna. Pro hraní bez lišt můžeš také otevřít hernu z plochy jako nainstalovanou aplikaci.
+
 ## Jak hrát offline
 
 Na počítači rozbal celou složku a otevři index.html. Všechny soubory musí zůstat pohromadě. V režimu file:// se nepoužívá service worker.
@@ -66,7 +72,7 @@ Dockerfile balí pouze statické soubory. Nginx běží jako UID 101 na portu 80
 Správce sestaví image a nahraje jej do své registry. Příklad používá stejnou cílovou adresu jako kubernetes.yaml. Uprav ji, pokud zvolíš jinou registry. Pro vydání použij jednoznačný tag nebo digest. U soukromé registry zajisti oprávnění ke stažení v cílovém namespace.
 
 ~~~sh
-IMAGE=ghcr.io/michalmedvecky/creepygames:2.0.0
+IMAGE=ghcr.io/michalmedvecky/creepygames:2.1.0
 docker build -t "$IMAGE" .
 docker run --rm --read-only --tmpfs /tmp:rw,mode=1777 -p 127.0.0.1:8080:8080 "$IMAGE"
 ~~~

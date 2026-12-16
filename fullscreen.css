@@ -1,0 +1,87 @@
+.playfield{display:contents}
+#fullscreen{
+ flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+ min-width:44px;min-height:44px;padding:8px 10px;white-space:nowrap
+}
+#fullscreen svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2}
+#fullscreen[aria-pressed=true]{background:#d6ff48;color:#171026}
+#fullscreen[aria-pressed=false] .shrink,#fullscreen[aria-pressed=true] .expand{display:none}
+#fullscreen:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#room header,#monday header{gap:4px;padding-top:env(safe-area-inset-top,0px)}
+#monday header>div{flex:1}
+#monday header button{min-width:44px;min-height:44px}
+@media(max-width:700px),(max-height:550px){
+ #fullscreen span{display:none}
+ #room header>*:not(#fullscreen),#monday header button{font-size:13px;padding:8px}
+ #monday h1{font-size:clamp(16px,4.6vw,25px);letter-spacing:-.7px}
+}
+@media(max-width:365px){
+ #room header>*:not(#fullscreen),#monday header button{font-size:12px;padding:6px}
+}
+html.expanded,html.expanded body{overflow:hidden;overscroll-behavior:none;background:#14121e}
+.expanded :is(#room,#monday):not([hidden]){
+ position:fixed;inset:0;z-index:10;box-sizing:border-box;
+ width:100%;min-width:0;height:100vh;height:100dvh;
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px;margin:0;
+ padding:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right))
+         max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))
+}
+.expanded :is(#room,#monday) header{grid-area:1/1;padding:0;flex-wrap:nowrap}
+.expanded :is(#room,#monday) header,.expanded :is(.bar,#hud,#hint,footer){
+ width:min(100%,900px);margin:0 auto;align-self:center
+}
+.expanded :is(#name,#news,footer>div,#monday h1){display:none}
+.expanded :is(.bar,#hud){grid-area:2/1;padding:5px 8px;flex-wrap:nowrap;border-radius:10px}
+.expanded :is(#hint,footer){grid-area:4/1;padding:0;justify-content:center}
+.expanded #hint{font-size:clamp(12px,1.7vh,17px)}
+.expanded #phase{min-height:44px;width:100%;max-width:420px}
+.expanded :is(#room,#monday) .playfield{
+ grid-area:3/1;display:grid;place-items:center;align-self:stretch;
+ min-height:0;min-width:0;contain:size;grid-template:100% / 100%
+}
+.expanded .playfield section{grid-area:1/1;overflow:hidden;border:0;border-radius:12px}
+.expanded .playfield canvas{width:100%;height:100%;min-height:0;max-height:none;touch-action:none}
+.expanded :is(#cover,#dialog){overflow:auto;align-items:safe center;padding:6px}
+.expanded article{max-width:95%;transform:none}
+@media(orientation:portrait) and (max-height:640px){
+ .expanded #hint{display:none}
+}
+@media(orientation:landscape){
+ .expanded :is(#room,#monday):not([hidden]){
+  grid-template-columns:clamp(158px,24vw,300px) minmax(0,1fr);
+  grid-template-rows:1fr auto auto 1fr;column-gap:10px
+ }
+ .expanded :is(#room,#monday) .playfield{grid-area:1/2/5/3}
+ .expanded :is(#room,#monday) header{
+  align-self:end;display:grid;grid-template-columns:1fr 1fr;gap:5px;text-align:center
+ }
+ .expanded #monday header a{display:block!important}
+ .expanded #fullscreen span{display:none}
+ .expanded #room .bar{flex-direction:column;gap:6px;text-align:center}
+ .expanded #room #info{font-size:13px}
+ .expanded #room #time{font-size:23px}
+ .expanded #monday #hud{display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:5px;padding:5px 0}
+ .expanded #hud small{font-size:9px;letter-spacing:0}
+ .expanded #hud b{font-size:18px}
+ .expanded :is(#hint,footer){grid-area:3/1}
+ .expanded #hint{font-size:clamp(12px,2vh,17px)}
+}
+@media(orientation:landscape) and (max-height:410px){
+ .expanded #hint{display:none}
+ .expanded article{font-size:13px;padding:9px}
+ .expanded article h2{font-size:21px;margin:6px 0}
+ .expanded article p{margin:5px 0;font-size:13px}
+ .expanded article button{padding:10px;font-size:15px}
+}
+/* Let the introduction use the empty space beside a narrow board. */
+.expanded .playfield{position:relative}
+.expanded .playfield section{position:static;overflow:visible}
+.expanded :is(#cover,#dialog){padding:4px}
+.expanded :is(#cover,#dialog) article{width:min(96%,460px)}
+@media(orientation:landscape) and (max-height:360px){
+ .expanded :is(#cover,#dialog) article{padding:7px}
+ .expanded :is(#cover,#dialog) h2{font-size:19px;margin:6px 0}
+ .expanded :is(#cover,#dialog) p{font-size:12px;line-height:1.24;margin:6px 0}
+ .expanded #go{margin:2px 0 6px;padding:8px 12px;font-size:14px;min-height:44px}
+}

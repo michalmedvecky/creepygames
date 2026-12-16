@@ -1,14 +1,17 @@
-<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14121e"><title>Pondělí má zuby</title>
+<!doctype html><html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14121e"><title>Pondělí má zuby</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#100e1b;color:#faf4ea;font:16px Arial,sans-serif;user-select:none}main{width:min(920px,100%,125vh);margin:auto;padding:14px}header,footer,#hud{display:flex;align-items:center;justify-content:space-between;gap:8px}header,footer{padding:10px 0 16px}small,#news{color:#aba0c4;font:bold 11px monospace;letter-spacing:1px}h1{font:italic 1000 clamp(23px,5vw,47px)/1 Arial;letter-spacing:-2px;margin:0;transform:rotate(-2deg)}em,strong,#count{color:#d1ff38}button{background:#302744;border:1px solid #534666;border-radius:12px;padding:12px 16px;color:white;font:bold 14px Arial;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.15)}button:active{transform:scale(.96)}#hud{background:#241e37;padding:12px 16px;border-radius:16px 16px 0 0}#hud b{display:block;font:bold clamp(17px,3vw,24px) monospace}#time,#news b{color:#ff81b6}section{position:relative;overflow:hidden;border:2px solid #37304b;border-radius:0 0 17px 17px}canvas{width:100%;display:block;touch-action:none;cursor:crosshair}#cover{position:absolute;inset:0;background:#100c207d;display:grid;place-items:center;backdrop-filter:blur(2px)}article{text-align:center;background:#201a33;border:2px solid #6c5a91;border-radius:20px;box-shadow:7px 7px #090711;padding:clamp(12px,3vw,27px);width:min(94%,460px);transform:rotate(-1deg)}#tag{display:inline-block;background:#ff639e;color:#1c1027;padding:5px 10px;transform:rotate(-3deg);font:bold 12px monospace}h2{font:1000 clamp(24px,4vw,43px)/.98 Arial;letter-spacing:-1.6px;margin:16px 0 10px}p{line-height:1.4;color:#dad2ee;margin:12px 0}#go{background:#d1ff38;color:#171123;box-shadow:0 5px #739400;font-size:clamp(16px,2.4vw,21px);margin:7px 0;padding:14px 22px}footer{color:#c3b9d8;font-size:13px;line-height:1.5}#phase{background:#65e8ff;color:#142235;min-width:132px}#phase:disabled{background:#342e48;color:#aca2be}#news{border-top:1px dashed #483f60;padding:12px 0;line-height:1.5} @media(max-width:600px){main{padding:7px}small{font-size:9px;letter-spacing:0}footer{font-size:11px}p{font-size:14px}#hud{padding:9px}}@media(max-height:600px) and (min-width:601px){article{padding:10px}h2{font-size:24px}p{font-size:13px;margin:6px}#go{padding:9px}}
 @media(max-width:600px){header button{padding:10px 8px}h1{font-size:20px}main{padding-top:0}header{padding:0 0 8px}footer{padding-top:5px}canvas{max-height:calc(100dvh - 196px);min-height:345px}article{padding:10px}p{margin:8px 0}}@media(orientation:landscape) and (max-height:540px){main{width:100%;display:grid;grid-template-columns:1fr 60%;column-gap:8px}section{grid-column:2;grid-row:1/5;align-self:center}canvas{max-height:94dvh}header,footer,#hud{flex-wrap:wrap}#news{display:none}article{font-size:12px;padding:5px}h2{margin:6px 0}}</style>
-<main><header><div><a href="index.html" style="color:#d1ff38;font:bold 14px monospace;display:inline-block;padding:8px 0">← Herna</a><h1>PONDĚLÍ <em>MÁ ZUBY.</em></h1></div><button onclick="pause()" aria-label="Pauza">Ⅱ</button><button id="sound">♫ ZVUK</button></header>
+<link rel="stylesheet" href="fullscreen.css">
+<script defer src="fullscreen.js"></script>
+<main id="monday"><header><div><a href="index.html" style="color:#d1ff38;font:bold 14px monospace;display:inline-block;padding:8px 0">← Herna</a><h1>PONDĚLÍ <em>MÁ ZUBY.</em></h1></div><button onclick="pause()" aria-label="Pauza">Ⅱ</button><button id="sound">♫ ZVUK</button><button type="button" id="fullscreen" aria-pressed="false" aria-label="Celá obrazovka" title="Celá obrazovka"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M3 9V3H9 M15 3H21V9 M21 15V21H15 M9 21H3V15"/><path class="shrink" d="M9 3V9H3 M15 3V9H21 M21 15H15V21 M3 15H9V21"/></svg><span class="expand">Celá obrazovka</span><span class="shrink">Zmenšit</span></button></header>
 <div id="hud"><div><small>PŘESTÁVKA</small><b id="level"></b></div><div><small>MOZKY</small><b id="count"></b></div><div><small>DO ZVONĚNÍ</small><b id="time"></b></div><div><small>SKÓRE</small><b id="score"></b></div></div>
-<section><canvas id="game"></canvas><div id="cover"><article><div id="tag"></div><h2 id="title"></h2><p id="desc"></p><button id="go"></button></article></div></section>
+<div class="playfield"><section><canvas id="game"></canvas><div id="cover"><article><div id="tag"></div><h2 id="title"></h2><p id="desc"></p><button id="go"></button></article></div></section></div>
 <footer><div>Táhni prstem nebo pohybuj myší. Fungují i šipky a WASD.<br><strong>Mezerník</strong> tě na chvíli promění v ducha. P = pauza.</div><button id="phase"></button></footer>
 <div id="news"><b>ŠKOLNÍ ROZHLAS / </b><span id="broadcast"></span></div></main>
 <script>
-const $=s=>document.getElementById(s),cv=$('game'),c=cv.getContext('2d'),mobile=innerWidth<600,W=mobile?500:850,H=mobile?620:548,L='#d1ff38',P='#ff6ca8',B='#60e5ff',D='#171026',colors=['#ff527d','#b88aff','#ff9758','#54d9ff','#f4e371','#fb73ef','#77f5c0','#f97457'];
+const $=s=>document.getElementById(s),cv=$('game'),c=cv.getContext('2d'),mobile=innerWidth<600,L='#d1ff38',P='#ff6ca8',B='#60e5ff',D='#171026',colors=['#ff527d','#b88aff','#ff9758','#54d9ff','#f4e371','#fb73ef','#77f5c0','#f97457'];
+let W=mobile?500:850,H=mobile?620:548;
 cv.width=W*2;cv.height=H*2;c.scale(2,2);
 let state='menu',r=1,score=0,t=0,limit=12,need=3,n=0,p={x:W/2,y:H/2},past=[],path=[],food=[],fx=[],keys={},target,phase=0,charges=1,clock=0,last=0,best=0,audio,sound=true;
 try{best=+localStorage.pondeliBest||0}catch{}
@@ -20,6 +23,19 @@ $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♫ ZVUK':'�
 function hud(){
 $('level').textContent='0'+r+' / 09';$('count').textContent=n+' / '+need;$('time').textContent=Math.max(0,limit-t).toFixed(1);$('score').textContent=String(score).padStart(4,'0');$('phase').disabled=state!=='play'||!charges||phase>0;$('phase').textContent=phase>0?'👻 '+phase.toFixed(1)+' s':'👻 DUCH × '+charges;$('broadcast').textContent=news[r-1]}
 function modal(s,tag,title,desc,btn,fn){state=s;$('cover').style.display='grid';$('tag').textContent=tag;$('title').innerHTML=title;$('desc').innerHTML=desc;$('go').textContent=btn;$('go').onclick=fn;hud()}
+// Rotate positions and replay paths together without changing distances or timestamps.
+function orientBoard(wide){
+ if(wide===(W>H))return;
+ const turn=q=>{
+  [q.x,q.y]=wide?[H-q.y,q.x]:[q.y,W-q.x]
+ };
+ // Between rounds the current path is also the most recent replay.
+ for(const track of new Set([...past,path]))track.forEach(turn);
+ turn(p);food.forEach(turn);fx=[];target=null;keys={};
+ [p.dx,p.dy]=wide?[-(p.dy||0),p.dx||0]:[p.dy||0,-(p.dx||0)];
+ [W,H]=[H,W];cv.width=W*2;cv.height=H*2;c.scale(2,2);
+ draw(0)
+}
 function play(){state='play';$('cover').style.display='none';target=null;keys={};last=performance.now();hud()}
 function start(){
 t=n=phase=0;limit=r===9?16:12;need=[3,3,4,4,4,4,5,5,6][r-1];charges=r>=8?2:1;p={x:W/2,y:H/2,dx:1,dy:0};path=[{...p,t}];food=[];fx=[];
@@ -38,7 +54,7 @@ past.push(path);r++;modal('between','PŘESTÁVKA '+r+' / 9','MÁŠ NOVÉHO<br>NE
 function burst(q,col){for(let i=0;i<22;i++)fx.push({x:q.x,y:q.y,vx:rand(-190,190),vy:rand(-190,190),life:rand(.2,.6),col})}
 function ghost(){if(state==='play'&&charges&&phase<=0){charges--;phase=1.65;burst(p,B);tone(180,1300,.4)}}
 $('phase').onclick=ghost;
-onkeydown=e=>{let k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(e.repeat)return;if(k==='p'||k==='escape')pause();else if(k===' ')ghost();else if(k==='enter'&&state!=='play'){e.preventDefault();$('go').click()}else{keys[k]=true;target=null}};
+onkeydown=e=>{if(e.target?.id==='fullscreen'&&['Enter',' '].includes(e.key))return;let k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(e.repeat)return;if(k==='p'||k==='escape')pause();else if(k===' ')ghost();else if(k==='enter'&&state!=='play'){e.preventDefault();$('go').click()}else{keys[k]=true;target=null}};
 onkeyup=e=>keys[e.key.toLowerCase()]=false;
 document.onvisibilitychange=()=>{if(document.hidden&&state==='play')pause()};
 function aim(e){if(state!=='play')return;let b=cv.getBoundingClientRect();target={x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}

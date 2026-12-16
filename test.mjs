@@ -283,6 +283,9 @@ console.log('20 new games: all 120 stage initializations, retries and 120 round 
 vm.runInNewContext(read('pondeli.html').split('<script>')[1].split('</script>')[0]+`
 reset();for(let j=0;j<650&&state==='play';j++){target=food[0];update(.016);draw(.016)}
 assert.equal(r,2);start();update(.016);draw(.016);assert.equal(past.length,1);
+const first=past[0][0],original=[W,H,first.x,first.y,first.t,p.x,p.y];
+orientBoard(true);assert.ok(W>H);assert.equal(first.x,W-original[3]);
+orientBoard(false);assert.deepEqual([W,H,first.x,first.y,first.t,p.x,p.y],original);
 ghost();assert.ok(phase>0);pause();assert.equal(state,'pause');pause();assert.equal(state,'play');
 `,{...global});
 console.log('Monday: first round, echo, ghost and pause OK');
@@ -298,8 +301,40 @@ vm.runInNewContext(read('sw.js'),sw);
 for(const k of ['install','activate']){let pending;listeners[k]({waitUntil:p=>pending=p});await pending}
 assert.deepEqual(deleted,['creepygames:'+scope+':old']);
 const manifest=JSON.parse(read('app.webmanifest'));
-for(const path of ['',manifest.start_url,'index.html#radio','pondeli.html?x=3','games.js','noc.js','style.css','app.webmanifest',...manifest.icons.map(i=>i.src)]){
+for(const path of ['',manifest.start_url,'index.html#radio','pondeli.html?x=3','games.js','noc.js','style.css','fullscreen.js','fullscreen.css','app.webmanifest',...manifest.icons.map(i=>i.src)]){
  let pending;listeners.fetch({request:new Request(new URL(path,scope)),respondWith:p=>pending=p});
  assert.ok(await pending,path)
 }
 console.log('Offline simulation: all game assets, manifest, scope and cache cleanup OK');
+
+// Simulate browser fullscreen, denied requests and viewport-only mode.
+for(const type of ['standard','webkit','denied','viewport']){
+ const handlers={},attrs={},main={hidden:false};
+ const listen=(k,f)=>handlers[k]=f;
+ const root={classList:{toggle:(k,on)=>root.active=on}};
+ const button={addEventListener:listen,closest:()=>main,setAttribute:(k,v)=>attrs[k]=v};
+ const panel={style:{removeProperty(k){delete this[k]}}};
+ const board={width:840,height:940,id:'board'};
+ const field={clientWidth:360,clientHeight:700,querySelector:s=>s==='canvas'?board:panel};
+ const doc={documentElement:root,getElementById:()=>button,querySelector:()=>field,addEventListener:listen};
+ const env={document:doc,window:{addEventListener:listen,matchMedia:()=>({addEventListener:listen})},mode:'play',pause:()=>env.mode='pause'};
+ const webkit=type==='webkit',prop=webkit?'webkitFullscreenElement':'fullscreenElement';
+ const change=webkit?'webkitfullscreenchange':'fullscreenchange';
+ if(type!=='viewport'){
+  root[webkit?'webkitRequestFullscreen':'requestFullscreen']=async()=>{
+   if(type==='denied')throw Error('disabled');
+   doc[prop]=root;handlers[change]()
+  };
+  doc[webkit?'webkitExitFullscreen':'exitFullscreen']=async()=>{doc[prop]=null;handlers[change]()};
+ }
+ vm.runInNewContext(read('fullscreen.js'),env);
+ await handlers.click();
+ assert.ok(root.active);assert.equal(attrs['aria-pressed'],'true');assert.equal(panel.style.width,'360px');
+ field.clientWidth=700;field.clientHeight=320;handlers.change();
+ assert.equal(env.mode,'pause');assert.equal(panel.style.height,'320px');
+ await handlers.click();assert.equal(root.active,false);assert.equal(panel.style.height,undefined);
+ await handlers.click();handlers.keydown({key:'Escape',stopImmediatePropagation:noop,preventDefault:noop});
+ assert.equal(root.active,false);
+ await handlers.click();main.hidden=true;handlers.hashchange();assert.equal(root.active,false)
+}
+console.log('Fullscreen: standard, WebKit, fallback, rotation, Escape and lobby OK');
