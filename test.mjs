@@ -309,7 +309,7 @@ console.log('Offline simulation: all game assets, manifest, scope and cache clea
 
 // Simulate browser fullscreen, denied requests and viewport-only mode.
 for(const type of ['standard','webkit','denied','viewport']){
- const handlers={},attrs={},main={hidden:false};
+ const handlers={},attrs={},events={},main={hidden:false,addEventListener:(k,f)=>events[k]=f};
  const listen=(k,f)=>handlers[k]=f;
  const root={classList:{toggle:(k,on)=>root.active=on}};
  const button={addEventListener:listen,closest:()=>main,setAttribute:(k,v)=>attrs[k]=v};
@@ -327,12 +327,24 @@ for(const type of ['standard','webkit','denied','viewport']){
   };
   doc[webkit?'webkitExitFullscreen':'exitFullscreen']=async()=>{doc[prop]=null;handlers[change]()};
  }
+ function checkSelection(active){
+  for(const name of ['selectstart','dragstart','contextmenu']){
+   for(const target of [board,{isContentEditable:true},{closest:()=>true}]){
+    let blocked=false;
+    events[name]({target,preventDefault(){blocked=true}});
+    assert.equal(blocked,active&&target===board,type+' '+name)
+   }
+  }
+ }
  vm.runInNewContext(read('fullscreen.js'),env);
+ checkSelection(false);
  await handlers.click();
+ checkSelection(true);
  assert.ok(root.active);assert.equal(attrs['aria-pressed'],'true');assert.equal(panel.style.width,'360px');
  field.clientWidth=700;field.clientHeight=320;handlers.change();
  assert.equal(env.mode,'pause');assert.equal(panel.style.height,'320px');
  await handlers.click();assert.equal(root.active,false);assert.equal(panel.style.height,undefined);
+ checkSelection(false);
  await handlers.click();handlers.keydown({key:'Escape',stopImmediatePropagation:noop,preventDefault:noop});
  assert.equal(root.active,false);
  await handlers.click();main.hidden=true;handlers.hashchange();assert.equal(root.active,false)

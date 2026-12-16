@@ -7,6 +7,13 @@
  const panel=field.querySelector('section');
  const native=()=>document.fullscreenElement||document.webkitFullscreenElement;
  let active=false;
+ const room=button.closest('main');
+ for(const name of ['selectstart','dragstart','contextmenu']){
+  room.addEventListener(name,event=>{
+   if(!active||event.target.isContentEditable||event.target.closest?.('input,textarea'))return;
+   event.preventDefault()
+  })
+ }
  function fit(){
   if(!active)return;
   if(board.id==='game')orientBoard(field.clientWidth>field.clientHeight);

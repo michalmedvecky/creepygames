@@ -19,6 +19,15 @@
  #room header>*:not(#fullscreen),#monday header button{font-size:12px;padding:6px}
 }
 html.expanded,html.expanded body{overflow:hidden;overscroll-behavior:none;background:#14121e}
+/* Keep long presses and swipes in the game, including iPad fallback mode. */
+.expanded :is(#room,#monday),
+.expanded :is(#room,#monday) *{
+ -webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-user-drag:none
+}
+.expanded :is(#room,#monday) :is(input,textarea,[contenteditable]:not([contenteditable=false])){
+ -webkit-user-select:text;user-select:text;-webkit-touch-callout:default
+}
 .expanded :is(#room,#monday):not([hidden]){
  position:fixed;inset:0;z-index:10;box-sizing:border-box;
  width:100%;min-width:0;height:100vh;height:100dvh;
