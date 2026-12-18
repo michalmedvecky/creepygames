@@ -74,7 +74,11 @@ function poster(el,i,color){
   if(i===3){box(-113,-53,226,116,14,ink);box(-101,-42,202,66,8,'#393044');wave(-93,-10,186,3,24,color);for(let j=0;j<8;j++)box(-94+j*12,33,6,18,3,paper);dot(75,44,14,color);eye(35,44,12)}
   if(i===4){box(-103,-60,206,132,9,ink);box(-95,-52,190,115,7,paper);face(-37,7,92,color,3,4,2);for(let j=0;j<4;j++)box(20,-30+j*16,60-j*7,6,2,ink);at(54,34,1,-.3,()=>{box(-43,-14,86,28,2,red);txt('FAKE',0,1,21,ink)})}
   if(i===5){c.beginPath();c.ellipse(0,0,89,61,.2,0,tau);c.lineWidth=7;c.strokeStyle=ink;c.stroke();soul(-29,-8,31);soul(34,12,24);face(105,-42,56,red,1,3)}
-  if(i>=6)night.poster(i,color)
+  if(i===signalId){
+   box(-110,-63,220,126,11,ink);box(-99,-52,198,66,5,paper);
+   for(const x of [-62,62])eye(x,-19,23,4);
+   txt('1987',0,-19,23,ink);txt('● REC   /   IX. B',0,37,17,color)
+  }else if(i>=6)night.poster(i,color)
  });
  txt(String(i+1).padStart(2,'0'),26,23,17,ink);c=ctx
 }
@@ -96,11 +100,13 @@ function lobby(){
   button.onclick=()=>{filter=j;returnY=0;lobby()};
   $('filters').append(button)
  });
- const order=[0,...catalog.map((_,i)=>i).slice(6),1,2,3,4,5];
+ const order=[0,...catalog.map((_,i)=>i).slice(6,signalId),1,2,3,4,5];
+ if(catalog[signalId])order.unshift(signalId);
  order.filter(filters[filter][1]).forEach(i=>{
   const [name,color,copy,slug]=catalog[i];
   let card=document.createElement('a');card.href=i?'#'+slug:'pondeli.html';card.className='card';card.style.setProperty('--a',color);
   card.innerHTML='<canvas width="720" height="340"></canvas><div class="copy"><h3>'+name+'</h3><p>'+copy+'</p><div class="row"><span>'+(read('win'+i)?'★ ':'')+'REKORD '+read(key(i))+'</span><b>HRÁT →</b></div></div>';
+  if(i===signalId)card.querySelector('.row span').textContent=read('win'+i)?'★ Nikdy tě neopustím':'TAJNÁ HRA';
   card.onclick=()=>{returnY=scrollY};
   $('cards').append(card);poster(card.firstChild,i,color)
  });
@@ -206,17 +212,34 @@ function lockers(){
 function radio(){
  const goals=[rand(.12,.88),rand(.12,.88)],values=goals.map(v=>v>.5?.14:.86);
  const tolerance=.072-.006*stage;
- let track=-1,lock=0;
+ let track=-1,lock=0,dwell=0;
+ // The left detent lies outside every normal target.
+ const tuned=()=>values[0]<=.035;
+ const release=()=>{track=-1;dwell=0};
  function goal(i){return goals[i]+(stage>=4&&i===1?.06*Math.sin(time*(stage-2)*.5):0)}
  const diff=i=>Math.abs(goal(i)-values[i]);
  const match=()=>diff(0)<tolerance&&diff(1)<tolerance;
- function slide(x){if(track>=0)values[track]=clamp((x-40)/340,0,1)}
+ function slide(x){
+  if(track>=0)values[track]=clamp((x-40)/340,0,1);
+  if(!tuned())dwell=0
+ }
  return {
   limit:17-stage,
-  hint:()=> 'Horní jezdec mění počet vln, dolní výšku. Oba dostaň do zelených okének a vydrž 0,8 s.',
-  info:()=>match()?'SPOJENÍ…':'HLEDÁM SIGNÁL',
-  down(x,y){track=y<235?-1:y<350?0:1;slide(x)},move:slide,up(){track=-1},cancel(){track=-1},
+  hint:()=>tuned()?'87,7 MHz · Drž horní jezdec na levém dorazu 5 sekund.':'Horní jezdec mění počet vln, dolní výšku. Oba dostaň do zelených okének a vydrž 0,8 s.',
+  info:()=>tuned()?'87,7 MHz · '+(5-dwell).toFixed(1)+' s':match()?'SPOJENÍ…':'HLEDÁM SIGNÁL',
+  down(x,y){track=y<235?-1:y<350?0:1;slide(x)},move:slide,up:release,cancel:release,
   tick(dt){
+   if(track===0&&tuned()){
+    dwell+=dt;
+    if(dwell>=5-1e-8){
+     unlockSignal();tone(1400,.45,48);
+     dialog('secret','Zachycen signál z roku 1987','Ve školním rozhlase cvakla kazeta. Na štítku je tvoje jméno.','Otevřít Signál 1987',()=>{
+      filter=0;returnY=0;location.hash='signal-1987'
+     });
+     $('tag').textContent='87,7 MHz  •  TAJNÁ HRA 27';
+     return
+    }
+   }
    lock=match()?lock+dt:0;
    if(lock>=.8)finish(true,['„Haló? Tady tvoje lavice.“','„Pod židlí máš portál.“','„Neotvírej šesté dveře.“','„Páté taky ne.“','„Kdo zvedl ten telefon?“','„Už tě slyším dýchat.“'][stage-1])
   },
@@ -226,9 +249,13 @@ function radio(){
    wave(30,116,360,1+goal(0)*4,18+goal(1)*61,paper,time);
    wave(30,116,360,1+values[0]*4,18+values[1]*61,match()?green:accent,time);
    box(25,227,370*Math.min(1,lock/.8),6,3,green);
+   if(dwell){
+    for(let n=0;n<18;n++)box(rand(26,290),rand(34,192),rand(10,96),2,0,'#ffffff60');
+    box(25,227,370*dwell/5,6,3,accent)
+   }
    values.forEach((v,i)=>{
     let y=304+i*107;
-    txt(i?'VÝŠKA':'FREKVENCE',210,y-39,15);
+    txt(i?'VÝŠKA':'FREKVENCE   '+(87.7+Math.max(0,v-.035)*21).toFixed(1).replace('.',',')+' MHz',210,y-39,15);
     box(40,y-9,340,18,9,ink);box(40+(goal(i)-tolerance)*340,y-12,680*tolerance,24,5,green);
     dot(40+v*340,y,21,accent);dot(40+v*340,y,8,ink)
    })
@@ -307,11 +334,67 @@ function souls(){
 }
 const factories=[null,photo,lockers,radio,gate,souls];
 const night=addNightGames();
+const signalId=catalog.length;
+function unlockSignal(){
+ if(catalog[signalId])return;
+ save('creepy.signal1987',1);
+ catalog.push(['Signál 1987','#ff758d','Kazeta ze školního rozhlasu. Nahráno zítra.','signal-1987',
+  'Páska č. 27','Zadej rok vysílání. Každá chyba přetočí pásku na začátek.']);
+ factories.push(signal1987)
+}
+if(read('creepy.signal1987'))unlockSignal();
+
+function signal1987(){
+ const code='1987',keys='7891';
+ let entered='',error=0;
+ function play(){
+  if(navigator.onLine===false){
+   $('description').textContent='Záznam je na YouTube. Připoj se a zkus to znovu.';
+   return
+  }
+  save('win'+signalId,1);
+  dialog('reward','Nikdy tě neopustím','★ Tajný odznak získán. Kazeta je tvoje.','Přehrát znovu',play);
+  $('tag').textContent='87,7 MHz  •  ARCHIV';
+  window.open('https://www.youtube.com/watch?v=dQw4w9WgXcQ','_blank','noopener,noreferrer')
+ }
+ return {
+  limit:0,hint:()=> 'Kód je rok, ze kterého přišel signál.',
+  info:()=>error?'PŘETÁČÍM…':'PÁSKA 27',
+  tick(dt){error=Math.max(0,error-dt)},
+  down(x,y){
+   if(error||y<291||y>385)return;
+   const i=Math.floor((x-24)/94);
+   if(i<0||i>=4||Math.abs(x-(69+i*94))>40)return;
+   if(keys[i]!==code[entered.length]){entered='';error=.42;tone(220,.35,60);return}
+   entered+=keys[i];tone(280+entered.length*100);
+   if(entered===code){
+    dialog('recording','Záznam obnoven','Někdo na druhém konci pořád čeká. Otevře se YouTube.','Přehrát zachycený záznam',play);
+    $('tag').textContent='IX. B   •   1987'
+   }
+  },
+  paint(){
+   box(19,43,382,212,15,ink);box(32,57,356,135,9,paper);
+   txt('ŠKOLNÍ ROZHLAS   /   IX. B',210,81,17,ink);
+   for(const x of [98,322])at(x,139,1,time*(error?-12:1),()=>{
+    dot(0,0,39,ink);dot(0,0,12,accent);
+    for(let n=0;n<6;n++)dot(27*Math.cos(n*tau/6),27*Math.sin(n*tau/6),5,paper)
+   });
+   txt(entered.padEnd(4,'_').split('').join(' '),210,139,23,ink);
+   txt('●   REC    87,7 MHz',210,224,19,error?red:accent);
+   [...keys].forEach((key,i)=>{
+    const x=69+i*94;
+    box(x-40,298,80,94,10,ink);box(x-40,291,80,94,10,entered.includes(key)?green:accent);
+    txt(key,x,338,40,ink)
+   })
+  }
+ }
+}
 function draw(){
  box(0,0,420,470,0,'#241f35');
  for(let y=10;y<470;y+=20)for(let x=10;x<420;x+=20)dot(x,y,1,'#43395b');
  game.paint();if(id>=6)night.effects();$('round').textContent='KOLO '+stage+'/6';$('info').textContent=game.info();
- $('time').textContent=duration?Math.max(0,duration-time).toFixed(1)+' s':score+' b.';
+ if(id===signalId){$('round').textContent='ARCHIV';$('time').textContent='87,7 MHz'}
+ else $('time').textContent=duration?Math.max(0,duration-time).toFixed(1)+' s':score+' b.';
  const hint=game.hint();if($('hint').textContent!==hint)$('hint').textContent=hint
 }
 function frame(ms){
